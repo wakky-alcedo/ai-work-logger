@@ -1,0 +1,60 @@
+"""
+設定値管理モジュール
+アプリケーションの全設定パラメータを一元管理する
+"""
+import os
+from pathlib import Path
+
+# ベースディレクトリ
+BASE_DIR = Path(__file__).parent.absolute()
+
+# ディレクトリ設定
+TEMP_DIR = BASE_DIR / "temp"
+LOGS_DIR = BASE_DIR / "logs"
+
+# 画像設定
+IMAGE_FORMAT = "JPEG"
+IMAGE_QUALITY = 80
+IMAGE_WIDTH = 1280
+IMAGE_HEIGHT = 720
+
+# キャプチャ設定
+CAPTURE_MODE = "active_window"  # "active_window" or "full_screen"
+DEBOUNCE_TIME = 0.5  # 秒
+
+# プライバシー設定：除外するアプリケーション名のリスト
+EXCLUDED_APPS = [
+    "LINE",
+    "Discord",
+    "Slack",
+    "Microsoft Teams",
+    "Zoom",
+    "Skype",
+]
+
+# ホットキー設定
+SUSPEND_HOTKEY = "<ctrl>+<shift>+s"
+
+# API設定
+GEMINI_MODEL = "gemini-1.5-flash"
+MAX_RETRY = 5
+RETRY_BASE_DELAY = 1.0  # 秒
+
+# ログレベル
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+
+# エラーコード
+ERROR_CODES = {
+    "E001": "APIキー未設定",
+    "E002": "API通信エラー",
+    "E003": "APIレート制限",
+    "E004": "ディスク容量不足",
+    "E005": "権限エラー",
+    "E006": "画像読み込みエラー",
+}
+
+
+def ensure_directories():
+    """必要なディレクトリが存在することを確認する"""
+    TEMP_DIR.mkdir(parents=True, exist_ok=True)
+    LOGS_DIR.mkdir(parents=True, exist_ok=True)
