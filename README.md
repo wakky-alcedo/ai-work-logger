@@ -68,14 +68,22 @@
 
 #### Windows
 
-```cmd
+**PowerShell（推奨）:**
+```powershell
 # セットアップスクリプトを実行
-setup.bat
+.\setup.ps1
 
 # .env ファイルを編集してAPIキーを設定
 notepad .env
 
 # アプリケーションを起動
+.\run.ps1
+```
+
+**コマンドプロンプト:**
+```cmd
+setup.bat
+notepad .env
 run.bat
 ```
 

@@ -30,6 +30,19 @@ sudo yum install xdotool
 
 ### Windows
 
+**PowerShell（推奨）:**
+```powershell
+# 1. セットアップを実行
+.\setup.ps1
+
+# 2. .env ファイルを編集してAPIキーを設定
+notepad .env
+
+# 3. アプリケーションを起動
+.\run.ps1
+```
+
+**コマンドプロンプト:**
 ```cmd
 # 1. セットアップを実行
 setup.bat

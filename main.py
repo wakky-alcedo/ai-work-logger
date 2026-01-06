@@ -5,6 +5,7 @@ AI Work Logger - メインエントリポイント
 import os
 import sys
 import signal
+import time
 from pathlib import Path
 from datetime import datetime
 from dotenv import load_dotenv
@@ -65,16 +66,24 @@ class WorkLogger:
             # イベント監視を開始
             self.monitor = start_monitoring(self.session_dir)
             
-            # シグナルハンドラを設定
+            # シグナルハンドラを設定（Windowsでは SIGINT のみ）
             signal.signal(signal.SIGINT, self._signal_handler)
-            signal.signal(signal.SIGTERM, self._signal_handler)
+            if hasattr(signal, 'SIGTERM'):
+                signal.signal(signal.SIGTERM, self._signal_handler)
             
-            # 監視を継続
-            self.monitor.wait()
+            # 監視を継続（メインスレッドで待機）
+            logger.info("Press Ctrl+C to stop recording...")
+            try:
+                while self.monitor.is_running:
+                    time.sleep(0.1)
+            except KeyboardInterrupt:
+                logger.info("\nKeyboard interrupt detected")
+                self.stop_recording()
             
         except KeyboardInterrupt:
             # Ctrl+Cで正常終了
-            pass
+            logger.info("\nKeyboard interrupt detected")
+            self.stop_recording()
         except Exception as e:
             logger.error(f"Recording error: {e}", exc_info=True)
     
