@@ -36,7 +36,8 @@ EXCLUDED_APPS = [
 SUSPEND_HOTKEY = "<ctrl>+<shift>+s"
 
 # API設定
-GEMINI_MODEL = "gemini-1.5-flash"
+# 利用可能なモデル（check_models.py で確認可能）:
+GEMINI_MODEL = "models/gemini-2.5-flash"
 MAX_RETRY = 5
 RETRY_BASE_DELAY = 1.0  # 秒
 
