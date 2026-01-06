@@ -55,17 +55,19 @@ class EventMonitor:
         logger.info("Recording started. Press Ctrl+C to stop.")
         logger.info(f"Hotkey: {config.SUSPEND_HOTKEY} to suspend/resume")
         
-        # キーボードリスナーの開始
+        # キーボードリスナーの開始（デーモンスレッド）
         self.keyboard_listener = keyboard.Listener(
             on_press=self._on_key_press,
             on_release=self._on_key_release
         )
+        self.keyboard_listener.daemon = True
         self.keyboard_listener.start()
         
-        # マウスリスナーの開始
+        # マウスリスナーの開始（デーモンスレッド）
         self.mouse_listener = mouse.Listener(
             on_click=self._on_mouse_click
         )
+        self.mouse_listener.daemon = True
         self.mouse_listener.start()
     
     def stop(self):
@@ -82,13 +84,6 @@ class EventMonitor:
             self.mouse_listener.stop()
         
         logger.info(f"Recording stopped. Total captures: {self.capture_count}")
-    
-    def wait(self):
-        """リスナーの終了を待つ"""
-        if self.keyboard_listener:
-            self.keyboard_listener.join()
-        if self.mouse_listener:
-            self.mouse_listener.join()
     
     def toggle_suspend(self):
         """サスペンド状態を切り替える"""
