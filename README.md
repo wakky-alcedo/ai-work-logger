@@ -1,57 +1,226 @@
-AI Work Logger
+# AI Work Logger
 
-AIを活用して，PC上の作業内容を自動で構造化されたMarkdownログに変換するツールです．操作イベント（キー入力・クリック）をトリガーに画面をキャプチャし，Gemini 1.5 Flashで解析します．
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini-1.5%20Flash-orange?logo=google&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green)
+![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
 
-🚀 特徴
+> 🤖 AIを活用して，PC上の作業内容を自動で構造化されたMarkdownログに変換するツール
 
-イベント駆動キャプチャ: 無駄な録画をせず，操作した瞬間を逃さず記録．
+操作イベント（キー入力・クリック）をトリガーに画面をキャプチャし，**Gemini 1.5 Flash** で解析することで，作業手順書・技術ブログ・報告書作成の工数を大幅に削減します．
 
-AI解析 (Gemini API): 試行錯誤の過程やエラー解決策をAIが自動で要約．
+---
 
-Markdown出力: タイムスタンプ付きの読みやすいレポートを生成．
+## 📋 目次
 
-プライバシー配慮: キャプチャのサスペンド/レジューム機能を搭載．
+- [特徴](#-特徴)
+- [デモ](#-デモ)
+- [動作環境](#-動作環境)
+- [セットアップ](#-セットアップ)
+- [使い方](#-使い方)
+- [ホットキー](#-ホットキー)
+- [出力例](#-出力例)
+- [設定](#-設定)
+- [トラブルシューティング](#-トラブルシューティング)
+- [詳細仕様](#-詳細仕様)
+- [ライセンス](#-ライセンス)
 
-🛠 セットアップ
+---
 
-1. 環境構築
+## 🚀 特徴
 
-# リポジトリのクローン
-git clone <repository-url>
-cd ai_work_logger
+| 機能 | 説明 |
+|------|------|
+| **イベント駆動キャプチャ** | 無駄な録画をせず，操作した瞬間を逃さず記録 |
+| **AI解析 (Gemini API)** | 試行錯誤の過程やエラー解決策をAIが自動で要約 |
+| **Markdown出力** | タイムスタンプ付きの読みやすいレポートを生成 |
+| **プライバシー配慮** | ホットキーでキャプチャのサスペンド/レジュームが可能 |
+| **画像最適化** | JPEG圧縮・リサイズによりストレージ消費を抑制 |
+| **エラーリカバリ** | 指数バックオフによる自動リトライ機能 |
 
+---
+
+## 🎬 デモ
+
+```
+[Recording] 作業開始...
+  📸 Screenshot saved: temp/20260106_143022/img_001.jpg
+  📸 Screenshot saved: temp/20260106_143022/img_002.jpg
+  ...
+[Ctrl+C detected] 解析を開始します...
+  🔄 Sending 42 images to Gemini API...
+  ✅ Log generated: logs/work_log_20260106_143022.md
+```
+
+---
+
+## 💻 動作環境
+
+- **OS**: Windows 10/11, macOS 10.15+, Linux (X11)
+- **Python**: 3.10 以上
+- **必須**: Gemini API キー ([取得はこちら](https://aistudio.google.com/apikey))
+
+---
+
+## 🛠 セットアップ
+
+### 1. リポジトリのクローン
+
+```bash
+git clone https://github.com/your-username/ai-work-logger.git
+cd ai-work-logger
+```
+
+### 2. 仮想環境の作成・有効化
+
+```bash
 # 仮想環境の作成
 python -m venv myenv
-source myenv/bin/activate  # Windowsの場合は myenv\Scripts\activate
 
-# 依存ライブラリのインストール
+# 有効化 (Windows)
+myenv\Scripts\activate
+
+# 有効化 (macOS/Linux)
+source myenv/bin/activate
+```
+
+### 3. 依存ライブラリのインストール
+
+```bash
 pip install -r requirements.txt
+```
 
+### 4. 環境変数の設定
 
-2. 環境変数の設定
+プロジェクトルートに `.env` ファイルを作成し，Gemini APIキーを設定してください．
 
-.env ファイルを作成し，Gemini APIキーを設定してください．
-
+```env
 GOOGLE_API_KEY=your_api_key_here
+```
 
+> ⚠️ **注意**: `.env` ファイルは `.gitignore` に追加し，公開リポジトリにコミットしないでください．
 
-📖 使い方
+---
 
-アプリケーションを起動します．
+## 📖 使い方
 
+### 基本的な流れ
+
+```bash
+# 1. 仮想環境を有効化
+myenv\Scripts\activate  # Windows
+source myenv/bin/activate  # macOS/Linux
+
+# 2. アプリケーションを起動
 python main.py
 
+# 3. 通常通り作業を行う（バックグラウンドで監視）
 
-通常通り作業を行います（バックグラウンドで監視が行われます）．
+# 4. 作業終了時に Ctrl+C で停止
+#    → 自動的にAI解析が開始され，ログが生成されます
+```
 
-作業終了後，ターミナルで Ctrl + C を押します．
+### 出力先
 
-./logs/ ディレクトリにMarkdown形式のログが生成されます．
+生成されたログは `./logs/` ディレクトリに保存されます．
 
-📄 詳細仕様
+```
+logs/
+└── work_log_20260106_143022.md
+```
 
-システム構成，プロンプト設計，ディレクトリ構造などの詳細については SPECIFICATION.md を参照してください．
+---
 
-📜 ライセンス
+## ⌨️ ホットキー
 
-MIT License
+| キー | 動作 |
+|------|------|
+| `Ctrl + C` | 監視を停止し，ログ生成を開始 |
+| `Ctrl + Shift + S` | キャプチャの一時停止/再開（プライバシーモード） |
+
+---
+
+## 📝 出力例
+
+```markdown
+# 作業ログ: 2026-01-06 14:30:22
+
+## 作業概要
+**ゴール**: Pythonプロジェクトの環境構築とテスト実行
+**所要時間**: 約45分
+
+## 最短手順 (Happy Path)
+1. [14:30:35] VSCodeでプロジェクトを開く [Image_01]
+2. [14:32:10] 仮想環境を作成 (`python -m venv venv`) [Image_05]
+3. [14:35:42] 依存関係をインストール [Image_12]
+...
+
+## トラブルシューティング
+### エラー1: ModuleNotFoundError
+- **発生時刻**: 14:40:15
+- **原因**: 仮想環境が未有効化
+- **解決策**: `source venv/bin/activate` を実行 [Image_18]
+```
+
+---
+
+## ⚙️ 設定
+
+`config.py` で以下の設定をカスタマイズできます．
+
+| 設定項目 | デフォルト値 | 説明 |
+|----------|--------------|------|
+| `IMAGE_QUALITY` | `80` | JPEG圧縮品質 (1-100) |
+| `IMAGE_WIDTH` | `1280` | リサイズ後の画像幅 |
+| `IMAGE_HEIGHT` | `720` | リサイズ後の画像高さ |
+| `DEBOUNCE_TIME` | `0.5` | チャタリング対策の間隔（秒） |
+| `MAX_RETRY` | `5` | API通信の最大リトライ回数 |
+
+---
+
+## 🔧 トラブルシューティング
+
+### Q: APIエラーが発生する
+
+**A**: 以下を確認してください．
+1. `.env` ファイルに正しいAPIキーが設定されているか
+2. APIキーの利用制限に達していないか
+3. ネットワーク接続が正常か
+
+### Q: キャプチャが動作しない
+
+**A**: 以下を確認してください．
+- **macOS**: システム環境設定 > セキュリティとプライバシー > アクセシビリティ でアプリを許可
+- **Linux**: `xdotool` がインストールされているか確認
+
+### Q: 画像が保存されない
+
+**A**: `temp/` ディレクトリへの書き込み権限があるか確認してください．
+
+---
+
+## 📄 詳細仕様
+
+システム構成，プロンプト設計，ディレクトリ構造などの詳細については [SPECIFICATION.md](SPECIFICATION.md) を参照してください．
+
+---
+
+## 🤝 コントリビューション
+
+1. このリポジトリをフォーク
+2. フィーチャーブランチを作成 (`git checkout -b feature/amazing-feature`)
+3. 変更をコミット (`git commit -m 'Add amazing feature'`)
+4. ブランチをプッシュ (`git push origin feature/amazing-feature`)
+5. プルリクエストを作成
+
+---
+
+## 📜 ライセンス
+
+MIT License - 詳細は [LICENSE](LICENSE) を参照してください．
+
+---
+
+<p align="center">
+  Made with ❤️ for productivity
+</p>
