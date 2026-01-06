@@ -81,9 +81,11 @@
 - 短時間の連続操作（デフォルト: 0.5秒以内）による過剰な撮影を抑制
 - 最新の1枚のみを採用する制御を行う
 
-#### プライバシー制御
+#### プライバシー・キャプチャ制御
 
-- ホットキー `Ctrl+Shift+S` により，監視の停止（Suspend）と再開（Resume）を切り替え可能
+- **アクティブウィンドウキャプチャ**: 画面全体ではなく，操作中のウィンドウのみを対象とする．
+- **アプリフィルタリング**: `LINE`, `Discord`, `Slack` 等の特定アプリがアクティブな場合は撮影を自動スキップする（設定で変更可能）．
+- **手動サスペンド**: ホットキー `Ctrl+Shift+S` により，監視の一時停止/再開を切り替え可能．
 
 #### 画像最適化
 
@@ -297,6 +299,8 @@ ai_work_logger/
 | `IMAGE_WIDTH` | `int` | `1280` | リサイズ後の画像幅 |
 | `IMAGE_HEIGHT` | `int` | `720` | リサイズ後の画像高さ |
 | `DEBOUNCE_TIME` | `float` | `0.5` | チャタリング対策の間隔（秒） |
+| `CAPTURE_MODE` | `str` | `"active_window"` | キャプチャ対象 (`active_window` / `full_screen`) |
+| `EXCLUDED_APPS` | `list` | `["LINE", "Discord", "Slack"]` | キャプチャ除外アプリ名のリスト |
 | `SUSPEND_HOTKEY` | `str` | `"<ctrl>+<shift>+s"` | サスペンドホットキー |
 | `MAX_RETRY` | `int` | `5` | API通信の最大リトライ回数 |
 | `RETRY_BASE_DELAY` | `float` | `1.0` | リトライ基本遅延（秒） |
