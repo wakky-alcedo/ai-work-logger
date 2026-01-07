@@ -40,6 +40,14 @@ class EventMonitor:
         # ホットキー検出用
         self.current_keys = set()
         
+        # 修飾キー追跡（v1.2+）
+        self.modifiers = {
+            'ctrl': False,
+            'alt': False,
+            'shift': False,
+            'cmd': False  # Windows Key / Command Key
+        }
+        
         # ロック（スレッドセーフ）
         self.lock = threading.Lock()
     
@@ -91,6 +99,141 @@ class EventMonitor:
         status = "suspended" if self.is_suspended else "resumed"
         logger.info(f"Recording {status}")
     
+    def _update_modifiers(self, key, pressed: bool):
+        """
+        修飾キーの状態を更新する（v1.2+）
+        
+        Args:
+            key: キーオブジェクト
+            pressed: 押下状態（True=押下、False=リリース）
+        """
+        if key in (Key.ctrl, Key.ctrl_l, Key.ctrl_r):
+            self.modifiers['ctrl'] = pressed
+        elif key in (Key.alt, Key.alt_l, Key.alt_r, Key.alt_gr):
+            self.modifiers['alt'] = pressed
+        elif key in (Key.shift, Key.shift_l, Key.shift_r):
+            self.modifiers['shift'] = pressed
+        elif key in (Key.cmd, Key.cmd_l, Key.cmd_r):
+            self.modifiers['cmd'] = pressed
+    
+    def _get_active_modifiers(self) -> list:
+        """
+        現在アクティブな修飾キーのリストを取得（v1.2+）
+        
+        Returns:
+            アクティブな修飾キーのリスト
+        """
+        return [name for name, active in self.modifiers.items() if active]
+    
+    def _is_special_key(self, key) -> bool:
+        """
+        特殊キー（単独押下でキャプチャ対象）かどうかを判定（v1.2+）
+        
+        Args:
+            key: キーオブジェクト
+            
+        Returns:
+            特殊キーの場合True
+        """
+        if not hasattr(key, 'name'):
+            return False
+        
+        key_name = key.name.lower()
+        return key_name in config.SPECIAL_KEYS
+    
+    def _is_modifier_key(self, key) -> bool:
+        """
+        修飾キー単体かどうかを判定（v1.2+）
+        
+        Args:
+            key: キーオブジェクト
+            
+        Returns:
+            修飾キーの場合True
+        """
+        return key in (
+            Key.ctrl, Key.ctrl_l, Key.ctrl_r,
+            Key.alt, Key.alt_l, Key.alt_r, Key.alt_gr,
+            Key.shift, Key.shift_l, Key.shift_r,
+            Key.cmd, Key.cmd_l, Key.cmd_r
+        )
+    
+    def _should_capture_key(self, key) -> bool:
+        """
+        キーイベントをキャプチャすべきかどうかを判定（v1.2+）
+        
+        Args:
+            key: キーオブジェクト
+            
+        Returns:
+            キャプチャすべき場合True
+        """
+        # 修飾キー単体は無視
+        if self._is_modifier_key(key):
+            return False
+        
+        # 特殊キーは常にキャプチャ
+        if self._is_special_key(key):
+            return True
+        
+        # ショートカットキー（Ctrl、Alt、Cmdのいずれかと組み合わせ）
+        active_mods = self._get_active_modifiers()
+        has_significant_modifier = any(mod in active_mods for mod in ['ctrl', 'alt', 'cmd'])
+        
+        if has_significant_modifier:
+            return True
+        
+        # 通常文字入力のフィルタリング
+        if config.CAPTURE_NORMAL_KEYS:
+            return True  # すべてキャプチャ
+        
+        # Shift+文字は通常入力とみなして無視（大文字や記号入力）
+        if active_mods == ['shift'] or not active_mods:
+            return False
+        
+        return False
+    
+    def _format_key_name(self, key) -> str:
+        """
+        キー名を整形してショートカット形式で返す（v1.2+）
+        
+        Args:
+            key: キーオブジェクト
+            
+        Returns:
+            整形されたキー名（例: "Ctrl+S", "Enter", "Alt+F4"）
+        """
+        # 修飾キーのプレフィックス
+        modifiers = []
+        if self.modifiers['ctrl']:
+            modifiers.append('Ctrl')
+        if self.modifiers['alt']:
+            modifiers.append('Alt')
+        if self.modifiers['cmd']:
+            modifiers.append('Win')
+        if self.modifiers['shift'] and (self.modifiers['ctrl'] or self.modifiers['alt'] or self.modifiers['cmd']):
+            # 他の修飾キーと組み合わせの場合のみShiftを表示
+            modifiers.append('Shift')
+        
+        # ベースキー名
+        if hasattr(key, 'char') and key.char:
+            base_key = key.char.upper()
+        elif hasattr(key, 'name'):
+            # 特殊キー名の整形
+            name = key.name
+            if name.startswith('Key.'):
+                name = name[4:]
+            # スネークケースをタイトルケースに変換（例: page_up -> PageUp）
+            base_key = ''.join(word.capitalize() for word in name.split('_'))
+        else:
+            base_key = str(key).replace('Key.', '')
+        
+        # ショートカット形式で結合
+        if modifiers:
+            return '+'.join(modifiers) + '+' + base_key
+        else:
+            return base_key
+    
     def _check_hotkey(self) -> bool:
         """
         ホットキーが押されているかチェック
@@ -120,6 +263,9 @@ class EventMonitor:
         with self.lock:
             self.current_keys.add(key)
             
+            # 修飾キーの状態を更新（v1.2+）
+            self._update_modifiers(key, pressed=True)
+            
             # ホットキーチェック
             if self._check_hotkey():
                 self.toggle_suspend()
@@ -129,17 +275,25 @@ class EventMonitor:
             if self.is_suspended:
                 return
             
-            # キー名を取得
-            try:
-                if hasattr(key, 'char') and key.char:
-                    key_name = key.char
-                else:
-                    key_name = str(key).replace('Key.', '')
-            except:
-                key_name = str(key)
+            # キャプチャ対象かどうかを判定（v1.2+）
+            if not self._should_capture_key(key):
+                logger.debug(f"Key filtered: {key}")
+                return
+            
+            # キー名を整形（ショートカット形式）
+            key_name = self._format_key_name(key)
+            
+            # 修飾キーの情報を取得
+            active_modifiers = self._get_active_modifiers()
+            is_shortcut = len(active_modifiers) > 0 and any(mod in active_modifiers for mod in ['ctrl', 'alt', 'cmd'])
             
             # キャプチャを実行
-            self._trigger_capture("keyboard", key_name=key_name)
+            self._trigger_capture(
+                "keyboard", 
+                key_name=key_name,
+                modifiers=active_modifiers,
+                is_shortcut=is_shortcut
+            )
     
     def _on_key_release(self, key):
         """
@@ -150,6 +304,8 @@ class EventMonitor:
         """
         with self.lock:
             self.current_keys.discard(key)
+            # 修飾キーの状態を更新（v1.2+）
+            self._update_modifiers(key, pressed=False)
     
     def _on_mouse_click(self, x, y, button, pressed):
         """
@@ -175,7 +331,8 @@ class EventMonitor:
             # キャプチャを実行
             self._trigger_capture("mouse", x=x, y=y, button=button_name)
     
-    def _trigger_capture(self, event_type: str, x: int = None, y: int = None, button: str = None, key_name: str = None):
+    def _trigger_capture(self, event_type: str, x: int = None, y: int = None, button: str = None, 
+                        key_name: str = None, modifiers: list = None, is_shortcut: bool = False):
         """
         キャプチャをトリガーする（チャタリング対策付き）
         
@@ -185,6 +342,8 @@ class EventMonitor:
             y: マウスのY座標（オプション）
             button: マウスボタン名（オプション）
             key_name: キー名（オプション）
+            modifiers: 修飾キーのリスト（v1.2+）
+            is_shortcut: ショートカットキーかどうか（v1.2+）
         """
         current_time = time.time()
         
@@ -209,7 +368,9 @@ class EventMonitor:
         
         if event_type == "keyboard" and key_name:
             event_info["key"] = key_name
-            logger.debug(f"Keyboard event: {key_name}")
+            event_info["modifiers"] = modifiers or []
+            event_info["is_shortcut"] = is_shortcut
+            logger.debug(f"Keyboard event: {key_name} (modifiers: {modifiers}, shortcut: {is_shortcut})")
         elif event_type == "mouse" and x is not None and y is not None:
             event_info["mouse_x"] = x
             event_info["mouse_y"] = y

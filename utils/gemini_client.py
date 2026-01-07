@@ -136,7 +136,16 @@ class GeminiClient:
                 event_type = event.get('event_type', 'unknown')
                 
                 if event_type == 'keyboard' and 'key' in event:
-                    detail += f" [Key: {event['key']}]"
+                    key_name = event['key']
+                    is_shortcut = event.get('is_shortcut', False)
+                    modifiers = event.get('modifiers', [])
+                    
+                    # ショートカットキーかどうかを明示
+                    if is_shortcut:
+                        detail += f" [Shortcut: {key_name}]"
+                    else:
+                        detail += f" [Key: {key_name}]"
+                    
                 elif event_type == 'mouse':
                     button = event.get('button', 'left')
                     x = event.get('mouse_x', 0)
@@ -153,6 +162,9 @@ class GeminiClient:
 ## 画像と時刻・操作の対応
 {timestamp_info}
 
+注: [Shortcut: Ctrl+S] のように表記されているものはキーボードショートカットです。
+    [Key: Enter] のように表記されているものは単独の特殊キー操作です。
+
 ## 出力形式
 以下の構造でMarkdown形式のログを作成してください：
 
@@ -162,7 +174,7 @@ class GeminiClient:
 2. **最短手順 (Happy Path)**
    - 成功に至る手順のみをタイムスタンプ付きで記述
    - 各ステップには必ず対応する画像の参照（例: [Image_01]）を含める
-   - 可能な限り、どのキーを押した/どこをクリックした情報も含めること
+   - ショートカットキー操作（例: Ctrl+S で保存）や特殊キー操作（例: Enter で確定）も明記すること
 
 3. **トラブルシューティング**
    - 直面したエラー内容とその解決策

@@ -22,6 +22,19 @@ IMAGE_HEIGHT = 720
 CAPTURE_MODE = "active_window"  # "active_window" or "full_screen"
 DEBOUNCE_TIME = 0.5  # 秒
 
+# キーボードイベントフィルタリング設定（v1.2+）
+CAPTURE_NORMAL_KEYS = False  # 通常文字入力でもキャプチャするか
+MODIFIER_KEYS_REQUIRED = True  # 文字キーには修飾キーが必要か
+
+# 特殊キー（単独押下でキャプチャ対象となるキー）
+SPECIAL_KEYS = [
+    "enter", "tab", "esc", "backspace", "delete",
+    "up", "down", "left", "right",
+    "page_up", "page_down", "home", "end", "insert",
+    "f1", "f2", "f3", "f4", "f5", "f6",
+    "f7", "f8", "f9", "f10", "f11", "f12",
+]
+
 # プライバシー設定：除外するアプリケーション名のリスト
 EXCLUDED_APPS = [
     "LINE",
