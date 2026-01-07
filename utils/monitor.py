@@ -203,7 +203,7 @@ class EventMonitor:
     
     def _format_key_name(self, key) -> str:
         """
-        キー名を整形してショートカット形式で返す（v1.2+）
+        キー名を整形してショートカット形式で返す（v1.2+, v1.5修正）
         
         Args:
             key: キーオブジェクト
@@ -225,7 +225,28 @@ class EventMonitor:
         
         # ベースキー名
         if hasattr(key, 'char') and key.char:
-            base_key = key.char.upper()
+            # 制御文字の処理（v1.5修正）
+            # Ctrl+A～Ctrl+Z は制御文字 \x01～\x1a として表現されるため、
+            # これを人間が読める形式（A～Z）に変換する
+            char_code = ord(key.char)
+            if 1 <= char_code <= 26:
+                # Ctrl+A=1, Ctrl+B=2, ..., Ctrl+Z=26
+                base_key = chr(char_code + 64)  # 'A'=65, 'B'=66, ...
+            elif char_code == 27:
+                # Ctrl+[ (Escape)
+                base_key = '['
+            elif char_code == 28:
+                # Ctrl+\ 
+                base_key = '\\'
+            elif char_code == 29:
+                # Ctrl+]
+                base_key = ']'
+            elif char_code == 0:
+                # Ctrl+Space など
+                base_key = 'Space'
+            else:
+                # 通常の文字
+                base_key = key.char.upper()
         elif hasattr(key, 'name'):
             # 特殊キー名の整形
             name = key.name
