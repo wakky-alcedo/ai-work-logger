@@ -27,6 +27,7 @@ wheels/
 
 # Temporary files
 temp/
+tests/temp/  # テスト時の一時ファイル
 
 # IDE
 .vscode/

@@ -252,7 +252,12 @@ logs/
 
 ## 📄 詳細仕様
 
-システム構成，プロンプト設計，ディレクトリ構造などの詳細については [SPECIFICATION.md](SPECIFICATION.md) を参照してください．
+詳細なドキュメントは `docs/` ディレクトリを参照してください：
+
+- **[SPECIFICATION.md](docs/SPECIFICATION.md)** - システム構成、プロンプト設計、機能要件
+- **[IMPLEMENTATION.md](docs/IMPLEMENTATION.md)** - 実装完了チェックリスト、コード品質
+- **[SETUP.md](docs/SETUP.md)** - セットアップガイド、トラブルシューティング
+- **[v1.2_IMPLEMENTATION_REPORT.md](docs/v1.2_IMPLEMENTATION_REPORT.md)** - v1.2実装完了レポート
 
 ---
 
