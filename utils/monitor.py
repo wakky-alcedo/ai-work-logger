@@ -328,8 +328,11 @@ class EventMonitor:
             # ボタン名を取得
             button_name = str(button).replace('Button.', '')
             
+            # 現在の修飾キー状態を取得（v1.3+）
+            active_modifiers = self._get_active_modifiers()
+            
             # キャプチャを実行
-            self._trigger_capture("mouse", x=x, y=y, button=button_name)
+            self._trigger_capture("mouse", x=x, y=y, button=button_name, modifiers=active_modifiers)
     
     def _trigger_capture(self, event_type: str, x: int = None, y: int = None, button: str = None, 
                         key_name: str = None, modifiers: list = None, is_shortcut: bool = False):
@@ -375,7 +378,8 @@ class EventMonitor:
             event_info["mouse_x"] = x
             event_info["mouse_y"] = y
             event_info["button"] = button or "left"
-            logger.debug(f"Mouse event: button={button} at ({x}, {y})")
+            event_info["modifiers"] = modifiers or []
+            logger.debug(f"Mouse event: button={button} at ({x}, {y}) with modifiers: {modifiers}")
         
         # スクリーンショットを撮影
         success, error = capture_screenshot(output_path, event_info=event_info)
@@ -384,7 +388,12 @@ class EventMonitor:
             if event_type == "keyboard":
                 logger.info(f"📸 Screenshot saved: {output_path} [Key: {key_name}]")
             else:
-                logger.info(f"📸 Screenshot saved: {output_path} [Click: {button} at ({x}, {y})]")
+                # 修飾キー付きクリックの表示（v1.3+）
+                if modifiers:
+                    mod_str = '+'.join([m.capitalize() for m in modifiers])
+                    logger.info(f"📸 Screenshot saved: {output_path} [Click: {mod_str}+{button} at ({x}, {y})]")
+                else:
+                    logger.info(f"📸 Screenshot saved: {output_path} [Click: {button} at ({x}, {y})]")
         elif error == "excluded_app":
             logger.info(f"⏭️  Skipped (excluded app)")
         else:

@@ -150,7 +150,14 @@ class GeminiClient:
                     button = event.get('button', 'left')
                     x = event.get('mouse_x', 0)
                     y = event.get('mouse_y', 0)
-                    detail += f" [Click: {button} at ({x}, {y})]"
+                    modifiers = event.get('modifiers', [])
+                    
+                    # 修飾キー付きクリックの表示（v1.3+）
+                    if modifiers:
+                        mod_str = '+'.join([m.capitalize() for m in modifiers])
+                        detail += f" [Click: {mod_str}+{button} at ({x}, {y})]"  
+                    else:
+                        detail += f" [Click: {button} at ({x}, {y})]"  
             
             image_details.append(detail)
         
@@ -164,6 +171,7 @@ class GeminiClient:
 
 注: [Shortcut: Ctrl+S] のように表記されているものはキーボードショートカットです。
     [Key: Enter] のように表記されているものは単独の特殊キー操作です。
+    [Click: Ctrl+left at (x, y)] のように表記されているものは修飾キー付きクリックです。
 
 ## 出力形式
 以下の構造でMarkdown形式のログを作成してください：
