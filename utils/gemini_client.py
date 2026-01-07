@@ -70,10 +70,21 @@ class GeminiClient:
                     # JSONメタデータファイルを読み込み
                     metadata_path = img_path.with_suffix('.json')
                     event_info = None
+                    annotated_image_data = None
+                    
                     if metadata_path.exists():
                         try:
                             with open(metadata_path, 'r', encoding='utf-8') as f:
                                 event_info = json.load(f)
+                            
+                            # アノテーション画像がある場合は読み込む（v1.3+）
+                            if event_info and event_info.get('annotated_image'):
+                                annotated_path = Path(event_info['annotated_image'])
+                                if annotated_path.exists():
+                                    with open(annotated_path, 'rb') as f:
+                                        annotated_image_data = f.read()
+                                    logger.debug(f"Loaded annotated image: {annotated_path.name}")
+                                    
                         except Exception as e:
                             logger.debug(f"Failed to load metadata for {img_path.name}: {e}")
                     
@@ -82,7 +93,8 @@ class GeminiClient:
                         'timestamp': timestamp,
                         'filename': img_path.name,
                         'index': idx,
-                        'event_info': event_info
+                        'event_info': event_info,
+                        'annotated_data': annotated_image_data
                     })
                     
                     logger.debug(f"Loaded image {idx}/{len(image_paths)}: {img_path.name}")
@@ -155,16 +167,23 @@ class GeminiClient:
                     # 修飾キー付きクリックの表示（v1.3+）
                     if modifiers:
                         mod_str = '+'.join([m.capitalize() for m in modifiers])
+                    # 修飾キー付きクリックの表示（v1.3+）
+                    if modifiers:
+                        mod_str = '+'.join([m.capitalize() for m in modifiers])
                         detail += f" [Click: {mod_str}+{button} at ({x}, {y})]"  
                     else:
-                        detail += f" [Click: {button} at ({x}, {y})]"  
+                        detail += f" [Click: {button} at ({x}, {y})]"
+                    
+                    # アノテーション画像がある場合は注記（v1.3+）
+                    if img.get('annotated_data'):
+                        detail += " (※次の画像でクリック位置を可視化)"
             
             image_details.append(detail)
         
         timestamp_info = "\n".join(image_details)
         
         prompt = f"""あなたは優秀なテクニカルライターです。
-提供された{len(images_data)}枚のスクリーンショットと時刻データ、そして各スクリーンショット撮影時のキー操作やマウスクリック情報に基づき、エンジニアの作業ログを作成してください。
+提供された画像と時刻データ、そして各スクリーンショット撮影時のキー操作やマウスクリック情報に基づき、エンジニアの作業ログを作成してください。
 
 ## 画像と時刻・操作の対応
 {timestamp_info}
@@ -172,6 +191,7 @@ class GeminiClient:
 注: [Shortcut: Ctrl+S] のように表記されているものはキーボードショートカットです。
     [Key: Enter] のように表記されているものは単独の特殊キー操作です。
     [Click: Ctrl+left at (x, y)] のように表記されているものは修飾キー付きクリックです。
+    「※次の画像でクリック位置を可視化」とある場合、その次の画像は元画像にクリック位置を示す円を描画したものです（左クリック=青、右クリック=赤、中クリック=緑）。
 
 ## 出力形式
 以下の構造でMarkdown形式のログを作成してください：
@@ -223,12 +243,20 @@ class GeminiClient:
                 # コンテンツを準備
                 contents = [prompt]
                 
-                # 画像を追加
+                # 画像を追加（元画像とアノテーション画像）
                 for img_data in images_data:
+                    # 元画像
                     contents.append({
                         'mime_type': 'image/jpeg',
                         'data': img_data['data']
                     })
+                    
+                    # アノテーション画像がある場合は追加（v1.3+）
+                    if img_data.get('annotated_data'):
+                        contents.append({
+                            'mime_type': 'image/jpeg',
+                            'data': img_data['annotated_data']
+                        })
                 
                 # APIリクエスト
                 response = self.model.generate_content(contents)

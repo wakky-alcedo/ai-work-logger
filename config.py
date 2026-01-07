@@ -35,6 +35,18 @@ SPECIAL_KEYS = [
     "f7", "f8", "f9", "f10", "f11", "f12",
 ]
 
+# クリック位置アノテーション設定（v1.3+）
+ANNOTATE_CLICKS = True  # クリック位置をマークした画像を生成するか
+ANNOTATION_CIRCLE_RADIUS = 15  # アノテーション円の半径（ピクセル）
+ANNOTATION_LINE_WIDTH = 3  # アノテーション円の線幅（ピクセル）
+
+# ボタンタイプ別の色設定（v1.3+）
+BUTTON_COLORS = {
+    "left": (0, 120, 255),    # 青色 (RGB)
+    "right": (255, 0, 0),      # 赤色 (RGB)
+    "middle": (0, 255, 0),     # 緑色 (RGB)
+}
+
 # プライバシー設定：除外するアプリケーション名のリスト
 EXCLUDED_APPS = [
     "LINE",

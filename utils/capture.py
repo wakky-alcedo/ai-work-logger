@@ -5,7 +5,7 @@
 import sys
 import mss
 import mss.tools
-from PIL import Image
+from PIL import Image, ImageDraw
 from pathlib import Path
 from datetime import datetime
 from typing import Optional, Tuple
@@ -237,8 +237,28 @@ def capture_screenshot(
             
             logger.debug(f"Screenshot saved: {output_path}")
             
+            # マウスイベントの場合、アノテーション画像を生成（v1.3+）
+            annotated_path = None
+            if event_info and event_info.get("event_type") == "mouse":
+                mouse_x = event_info.get("mouse_x")
+                mouse_y = event_info.get("mouse_y")
+                button = event_info.get("button", "left")
+                
+                if mouse_x is not None and mouse_y is not None:
+                    annotated_path = create_annotated_image(
+                        output_path,
+                        mouse_x,
+                        mouse_y,
+                        button,
+                        monitor
+                    )
+            
             # イベント情報をメタデータとして保存
             if event_info:
+                # アノテーション画像のパスを追加
+                if annotated_path:
+                    event_info["annotated_image"] = str(annotated_path)
+                
                 metadata_path = output_path.with_suffix('.json')
                 import json
                 try:
@@ -290,6 +310,84 @@ def resize_image(img: Image.Image, max_width: int, max_height: int) -> Image.Ima
     new_height = int(original_height * ratio)
     
     return img.resize((new_width, new_height), Image.Resampling.LANCZOS)
+
+
+def create_annotated_image(
+    original_path: Path,
+    click_x: int,
+    click_y: int,
+    button: str,
+    monitor: dict
+) -> Optional[Path]:
+    """
+    クリック位置をマークしたアノテーション画像を生成する（v1.3+）
+    
+    Args:
+        original_path: 元画像のパス
+        click_x: クリック位置のX座標（スクリーン座標）
+        click_y: クリック位置のY座標（スクリーン座標）
+        button: ボタン種別 ("left", "right", "middle")
+        monitor: キャプチャ範囲（left, top, width, height）
+        
+    Returns:
+        アノテーション画像のパス、またはNone（生成しない場合）
+    """
+    if not config.ANNOTATE_CLICKS:
+        return None
+    
+    try:
+        # 元画像を読み込み
+        img = Image.open(original_path)
+        draw = ImageDraw.Draw(img)
+        
+        # スクリーン座標をキャプチャ画像内の座標に変換
+        relative_x = click_x - monitor["left"]
+        relative_y = click_y - monitor["top"]
+        
+        # リサイズ後の座標に変換
+        original_width = monitor["width"]
+        original_height = monitor["height"]
+        resized_width, resized_height = img.size
+        
+        scale_x = resized_width / original_width
+        scale_y = resized_height / original_height
+        
+        annotated_x = int(relative_x * scale_x)
+        annotated_y = int(relative_y * scale_y)
+        
+        # ボタンに応じた色を選択
+        color = config.BUTTON_COLORS.get(button, config.BUTTON_COLORS["left"])
+        
+        # 円を描画
+        radius = config.ANNOTATION_CIRCLE_RADIUS
+        line_width = config.ANNOTATION_LINE_WIDTH
+        
+        bbox = [
+            annotated_x - radius,
+            annotated_y - radius,
+            annotated_x + radius,
+            annotated_y + radius
+        ]
+        
+        draw.ellipse(bbox, outline=color, width=line_width)
+        
+        # アノテーション画像を保存
+        annotated_path = original_path.with_name(
+            original_path.stem + "_annotated" + original_path.suffix
+        )
+        img.save(
+            annotated_path,
+            format=config.IMAGE_FORMAT,
+            quality=config.IMAGE_QUALITY,
+            optimize=True
+        )
+        
+        logger.debug(f"Annotated image created: {annotated_path}")
+        return annotated_path
+        
+    except Exception as e:
+        logger.error(f"Failed to create annotated image: {e}", exc_info=True)
+        return None
 
 
 def create_session_directory() -> Path:

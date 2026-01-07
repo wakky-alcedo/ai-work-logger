@@ -18,7 +18,7 @@ AI Work Logger の詳細なドキュメントが含まれています。
 - 設定パラメータ
 - エラーハンドリング
 
-**最新バージョン**: v1.2.0
+**最新バージョン**: v1.3.0
 
 ---
 
@@ -64,6 +64,23 @@ AI Work Logger の詳細なドキュメントが含まれています。
 
 ---
 
+#### [v1.3_IMPLEMENTATION_REPORT.md](v1.3_IMPLEMENTATION_REPORT.md)
+**リリース日**: 2026-01-07
+
+**内容**:
+- v1.3 新機能: クリック位置の可視化と修飾キー付きクリックの識別
+- 実装内容の詳細
+- テスト結果（9/9 合格）
+- コード品質指標
+- 座標変換の技術的詳細
+
+**主な機能**:
+- アノテーション画像の自動生成（ボタンタイプ別の色分け）
+- 修飾キー付きクリックの識別（Ctrl+クリック、Alt+クリックなど）
+- 元画像とアノテーション画像の両方をAIに送信
+
+---
+
 ## 📖 ドキュメントの読み方
 
 ### 初めて使う場合
@@ -76,7 +93,7 @@ AI Work Logger の詳細なドキュメントが含まれています。
 
 1. **[SPECIFICATION.md](SPECIFICATION.md)** - システムの全体像
 2. **[IMPLEMENTATION.md](IMPLEMENTATION.md)** - 実装状況の確認
-3. 最新の実装レポート（v1.2_IMPLEMENTATION_REPORT.md など）
+3. 最新の実装レポート（v1.3_IMPLEMENTATION_REPORT.md など）
 
 ### 機能を拡張する場合
 
@@ -104,6 +121,7 @@ v{major}.{minor}_IMPLEMENTATION_REPORT.md
 - `v1.0_IMPLEMENTATION_REPORT.md` - 初回リリース
 - `v1.1_IMPLEMENTATION_REPORT.md` - イベント詳細追跡機能
 - `v1.2_IMPLEMENTATION_REPORT.md` - スマートキーボードフィルタリング
+- `v1.3_IMPLEMENTATION_REPORT.md` - クリック位置の可視化
 
 ---
 

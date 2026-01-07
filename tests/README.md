@@ -26,6 +26,58 @@ python tests\test_key_filter.py
 
 **期待される結果**: すべてのテストケースが ✅ で合格
 
+---
+
+### `test_click_annotation.py`
+
+**目的**: v1.3 のクリック位置アノテーション機能をテストする
+
+**実行方法**:
+```powershell
+python tests\test_click_annotation.py
+```
+
+**テスト内容**:
+- 左クリックのアノテーション画像生成
+- 右クリックのアノテーション画像生成
+- 中クリックのアノテーション画像生成
+- オフセット付きウィンドウでの座標変換
+- ボタンタイプ別の色設定
+- アノテーション無効時の動作
+
+**期待される結果**: 6件のテストがすべて合格 ✅
+
+---
+
+### `test_v13_integration.py`
+
+**目的**: v1.3 の統合テスト（修飾キー付きクリックとアノテーション）
+
+**実行方法**:
+```powershell
+python tests\test_v13_integration.py
+```
+
+**テスト内容**:
+- 修飾キー付きマウスイベントのキャプチャ
+- キーボードイベントでアノテーション画像が生成されないこと
+- すべてのボタンタイプ（left/right/middle）のアノテーション生成
+
+**期待される結果**: 3件のテストがすべて合格 ✅
+
+---
+
+## 全テストの実行
+
+すべてのテストを一度に実行する場合:
+
+```powershell
+# すべてのテストを順次実行
+python tests\test_key_filter.py
+python tests\test_click_annotation.py
+python tests\test_v13_integration.py
+```
+
 ## 新しいテストの追加
 
 新しいテストファイルを追加する場合：
