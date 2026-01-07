@@ -4,6 +4,7 @@ Gemini API クライアントモジュール
 """
 import os
 import time
+import json
 from pathlib import Path
 from typing import List, Optional, Tuple
 from datetime import datetime
@@ -66,11 +67,22 @@ class GeminiClient:
                     # メタデータを取得
                     timestamp = self._extract_timestamp_from_path(img_path)
                     
+                    # JSONメタデータファイルを読み込み
+                    metadata_path = img_path.with_suffix('.json')
+                    event_info = None
+                    if metadata_path.exists():
+                        try:
+                            with open(metadata_path, 'r', encoding='utf-8') as f:
+                                event_info = json.load(f)
+                        except Exception as e:
+                            logger.debug(f"Failed to load metadata for {img_path.name}: {e}")
+                    
                     images_data.append({
                         'data': image_data,
                         'timestamp': timestamp,
                         'filename': img_path.name,
-                        'index': idx
+                        'index': idx,
+                        'event_info': event_info
                     })
                     
                     logger.debug(f"Loaded image {idx}/{len(image_paths)}: {img_path.name}")
@@ -113,15 +125,32 @@ class GeminiClient:
         Returns:
             プロンプト文字列
         """
-        timestamp_info = "\n".join([
-            f"- {img['filename']}: {img['timestamp']}"
-            for img in images_data
-        ])
+        # タイムスタンプとイベント情報を含む説明を生成
+        image_details = []
+        for img in images_data:
+            detail = f"- {img['filename']}: {img['timestamp']}"
+            
+            # イベント情報を追加
+            if img.get('event_info'):
+                event = img['event_info']
+                event_type = event.get('event_type', 'unknown')
+                
+                if event_type == 'keyboard' and 'key' in event:
+                    detail += f" [Key: {event['key']}]"
+                elif event_type == 'mouse':
+                    button = event.get('button', 'left')
+                    x = event.get('mouse_x', 0)
+                    y = event.get('mouse_y', 0)
+                    detail += f" [Click: {button} at ({x}, {y})]"
+            
+            image_details.append(detail)
+        
+        timestamp_info = "\n".join(image_details)
         
         prompt = f"""あなたは優秀なテクニカルライターです。
-提供された{len(images_data)}枚のスクリーンショットと時刻データに基づき、エンジニアの作業ログを作成してください。
+提供された{len(images_data)}枚のスクリーンショットと時刻データ、そして各スクリーンショット撮影時のキー操作やマウスクリック情報に基づき、エンジニアの作業ログを作成してください。
 
-## 画像と時刻の対応
+## 画像と時刻・操作の対応
 {timestamp_info}
 
 ## 出力形式
@@ -133,6 +162,7 @@ class GeminiClient:
 2. **最短手順 (Happy Path)**
    - 成功に至る手順のみをタイムスタンプ付きで記述
    - 各ステップには必ず対応する画像の参照（例: [Image_01]）を含める
+   - 可能な限り、どのキーを押した/どこをクリックした情報も含めること
 
 3. **トラブルシューティング**
    - 直面したエラー内容とその解決策

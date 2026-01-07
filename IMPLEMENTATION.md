@@ -9,6 +9,7 @@
 - [x] プライバシーフィルタ（LINE, Discord, Slack等の除外）
 - [x] ホットキー対応（Ctrl+Shift+S でサスペンド/レジューム）
 - [x] 画像最適化（JPEG品質80, 1280x720リサイズ）
+- [x] **イベント詳細追跡（v1.1）** - キー名・クリック位置・ボタン情報を記録
 - [x] Gemini API連携
 - [x] 指数バックオフリトライ（最大5回）
 - [x] Markdown形式ログ生成
@@ -88,6 +89,7 @@ ai_work_logger/
 |---------|---------|---------|
 | イベント駆動トリガー | ✅ | `utils/monitor.py` |
 | チャタリング対策 | ✅ | `utils/monitor.py` L140-148 |
+| イベント詳細追跡（v1.1） | ✅ | `utils/monitor.py`, `utils/capture.py`, `utils/gemini_client.py` |
 | アクティブウィンドウキャプチャ | ✅ | `utils/capture.py` L23-110 |
 | プライバシーフィルタリング | ✅ | `utils/capture.py` L113-126, `config.py` L23-30 |
 | ホットキー（Ctrl+Shift+S） | ✅ | `utils/monitor.py` L87-97 |

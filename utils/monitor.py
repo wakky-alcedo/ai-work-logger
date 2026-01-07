@@ -129,8 +129,17 @@ class EventMonitor:
             if self.is_suspended:
                 return
             
+            # キー名を取得
+            try:
+                if hasattr(key, 'char') and key.char:
+                    key_name = key.char
+                else:
+                    key_name = str(key).replace('Key.', '')
+            except:
+                key_name = str(key)
+            
             # キャプチャを実行
-            self._trigger_capture("keyboard")
+            self._trigger_capture("keyboard", key_name=key_name)
     
     def _on_key_release(self, key):
         """
@@ -160,10 +169,13 @@ class EventMonitor:
             if self.is_suspended:
                 return
             
+            # ボタン名を取得
+            button_name = str(button).replace('Button.', '')
+            
             # キャプチャを実行
-            self._trigger_capture("mouse", x, y)
+            self._trigger_capture("mouse", x=x, y=y, button=button_name)
     
-    def _trigger_capture(self, event_type: str, x: int = None, y: int = None):
+    def _trigger_capture(self, event_type: str, x: int = None, y: int = None, button: str = None, key_name: str = None):
         """
         キャプチャをトリガーする（チャタリング対策付き）
         
@@ -171,6 +183,8 @@ class EventMonitor:
             event_type: イベントタイプ ("keyboard" or "mouse")
             x: マウスのX座標（オプション）
             y: マウスのY座標（オプション）
+            button: マウスボタン名（オプション）
+            key_name: キー名（オプション）
         """
         current_time = time.time()
         
@@ -186,17 +200,30 @@ class EventMonitor:
         filename = f"img_{self.capture_count:04d}.jpg"
         output_path = self.session_dir / filename
         
-        # ログ出力（DEBUGレベル）
-        if event_type == "mouse" and x is not None and y is not None:
-            logger.debug(f"{event_type} event at ({x}, {y})")
-        else:
-            logger.debug(f"{event_type} event")
+        # イベント情報を構築
+        event_info = {
+            "event_type": event_type,
+            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "capture_number": self.capture_count
+        }
+        
+        if event_type == "keyboard" and key_name:
+            event_info["key"] = key_name
+            logger.debug(f"Keyboard event: {key_name}")
+        elif event_type == "mouse" and x is not None and y is not None:
+            event_info["mouse_x"] = x
+            event_info["mouse_y"] = y
+            event_info["button"] = button or "left"
+            logger.debug(f"Mouse event: button={button} at ({x}, {y})")
         
         # スクリーンショットを撮影
-        success, error = capture_screenshot(output_path)
+        success, error = capture_screenshot(output_path, event_info=event_info)
         
         if success:
-            logger.info(f"📸 Screenshot saved: {output_path}")
+            if event_type == "keyboard":
+                logger.info(f"📸 Screenshot saved: {output_path} [Key: {key_name}]")
+            else:
+                logger.info(f"📸 Screenshot saved: {output_path} [Click: {button} at ({x}, {y})]")
         elif error == "excluded_app":
             logger.info(f"⏭️  Skipped (excluded app)")
         else:

@@ -168,7 +168,8 @@ def is_excluded_app(window_info: dict) -> bool:
 
 def capture_screenshot(
     output_path: Path,
-    capture_mode: str = None
+    capture_mode: str = None,
+    event_info: dict = None
 ) -> Tuple[bool, Optional[str]]:
     """
     スクリーンショットを撮影して保存する
@@ -176,6 +177,7 @@ def capture_screenshot(
     Args:
         output_path: 保存先のパス
         capture_mode: キャプチャモード ("active_window" or "full_screen")
+        event_info: イベント情報（event_type, key_name, mouse_x, mouse_y等）
         
     Returns:
         (成功フラグ, エラーメッセージ)
@@ -234,6 +236,18 @@ def capture_screenshot(
             )
             
             logger.debug(f"Screenshot saved: {output_path}")
+            
+            # イベント情報をメタデータとして保存
+            if event_info:
+                metadata_path = output_path.with_suffix('.json')
+                import json
+                try:
+                    with open(metadata_path, 'w', encoding='utf-8') as f:
+                        json.dump(event_info, f, ensure_ascii=False, indent=2)
+                    logger.debug(f"Metadata saved: {metadata_path}")
+                except Exception as e:
+                    logger.warning(f"Failed to save metadata: {e}")
+            
             return True, None
             
     except PermissionError as e:
