@@ -13,6 +13,7 @@ from pynput.keyboard import Key, KeyCode
 import config
 from utils.logger import setup_logger
 from utils.capture import capture_screenshot
+from utils.debug_overlay import create_debug_overlay
 
 logger = setup_logger(__name__)
 
@@ -47,6 +48,13 @@ class EventMonitor:
             'shift': False,
             'cmd': False  # Windows Key / Command Key
         }
+        
+        # デバッグオーバーレイ（v1.5+）
+        self.debug_overlay = create_debug_overlay(
+            position=config.DEBUG_OVERLAY_POSITION,
+            display_time=config.DEBUG_OVERLAY_DISPLAY_TIME,
+            enabled=config.ENABLE_DEBUG_OVERLAY
+        )
         
         # ロック（スレッドセーフ）
         self.lock = threading.Lock()
@@ -385,6 +393,7 @@ class EventMonitor:
         success, error = capture_screenshot(output_path, event_info=event_info)
         
         if success:
+            # ログ出力
             if event_type == "keyboard":
                 logger.info(f"📸 Screenshot saved: {output_path} [Key: {key_name}]")
             else:
@@ -394,6 +403,28 @@ class EventMonitor:
                     logger.info(f"📸 Screenshot saved: {output_path} [Click: {mod_str}+{button} at ({x}, {y})]")
                 else:
                     logger.info(f"📸 Screenshot saved: {output_path} [Click: {button} at ({x}, {y})]")
+            
+            # デバッグオーバーレイを表示（v1.5+）
+            # 重要: スクリーンショット撮影後に表示（非同期で実行されるため影響なし）
+            if event_type == "keyboard" and key_name:
+                self.debug_overlay.show(
+                    event_type="keyboard",
+                    details=key_name,
+                    timestamp=event_info["timestamp"].split()[1]  # 時刻部分のみ
+                )
+            elif event_type == "mouse" and x is not None and y is not None:
+                # マウスクリックの詳細文字列を構築
+                if modifiers:
+                    mod_str = '+'.join([m.capitalize() for m in modifiers])
+                    click_details = f"{mod_str}+{button.capitalize()} Click ({x}, {y})"
+                else:
+                    click_details = f"{button.capitalize()} Click ({x}, {y})"
+                
+                self.debug_overlay.show(
+                    event_type="mouse",
+                    details=click_details,
+                    timestamp=event_info["timestamp"].split()[1]  # 時刻部分のみ
+                )
         elif error == "excluded_app":
             logger.info(f"⏭️  Skipped (excluded app)")
         else:

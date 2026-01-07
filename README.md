@@ -38,6 +38,7 @@
 | **修飾キー付きクリック識別** | Ctrl+クリック、Alt+クリックなどを正確に記録 |
 | **画像付きログ生成** | ログごとにディレクトリを作成し、画像も同梱して保存（v1.4+） |
 | **Markdown画像埋め込み** | 相対パスで画像参照、Markdown内で画像を直接表示可能（v1.4+） |
+| **デバッグUI** | キー操作を画面上にリアルタイム表示、開発・デバッグを支援（v1.5+） |
 | **AI解析 (Gemini API)** | 試行錯誤の過程やエラー解決策をAIが自動で要約 |
 | **Markdown出力** | タイムスタンプ付きの読みやすいレポートを生成 |
 | **プライバシー保護** | アプリフィルタリング（LINE, Discord等）＆ホットキー搭載 |
@@ -50,12 +51,24 @@
 
 ```
 [Recording] 作業開始...
-  📸 Screenshot saved: temp/20260106_143022/img_001.jpg
-  📸 Screenshot saved: temp/20260106_143022/img_002.jpg
+  📸 Screenshot saved: temp/20260107_150000/img_001.jpg [Key: Ctrl+S]
+  📸 Screenshot saved: temp/20260107_150000/img_002.jpg [Click: left at (794, 410)]
   ...
 [Ctrl+C detected] 解析を開始します...
   🔄 Sending 42 images to Gemini API...
-  ✅ Log generated: logs/work_log_20260106_143022.md
+  ✅ Log generated: logs/20260107_150000/work_log.md
+```
+
+**デバッグモード（v1.5+）:**
+
+キー操作が画面右上にリアルタイム表示されます：
+
+```
+┌──────────────────────────────┐
+│  🎹 Keyboard                 │
+│  Ctrl+S                      │
+│  14:22:01.234                │
+└──────────────────────────────┘
 ```
 
 ---
@@ -255,6 +268,9 @@ logs/
 | `CAPTURE_MODE` | `"active_window"` | キャプチャ対象 (`active_window` / `full_screen`) |
 | `EXCLUDED_APPS` | `["LINE", "Discord", "Slack"]` | キャプチャを除外するアプリ名のリスト |
 | `MAX_RETRY` | `5` | API通信の最大リトライ回数 |
+| `ENABLE_DEBUG_OVERLAY` | `False` | デバッグUI表示の有効化（v1.5+） |
+| `DEBUG_OVERLAY_POSITION` | `"top-right"` | デバッグUI表示位置（v1.5+） |
+| `DEBUG_OVERLAY_DISPLAY_TIME` | `1.5` | デバッグUI表示時間（秒、v1.5+） |
 
 ---
 
@@ -283,15 +299,18 @@ logs/
 
 詳細なドキュメントは `docs/` ディレクトリを参照してください：
 
-- **[SPECIFICATION.md](docs/SPECIFICATION.md)** - システム構成、プロンプト設計、機能要件（v1.4対応）
+- **[SPECIFICATION.md](docs/SPECIFICATION.md)** - システム構成、プロンプト設計、機能要件（v1.5対応）
 - **[IMPLEMENTATION.md](docs/IMPLEMENTATION.md)** - 実装完了チェックリスト、コード品質
 - **[SETUP.md](docs/SETUP.md)** - セットアップガイド、トラブルシューティング
 - **[v1.2_IMPLEMENTATION_REPORT.md](docs/v1.2_IMPLEMENTATION_REPORT.md)** - v1.2実装完了レポート
 - **[v1.3_IMPLEMENTATION_REPORT.md](docs/v1.3_IMPLEMENTATION_REPORT.md)** - v1.3実装完了レポート
+- **[v1.4_IMPLEMENTATION_REPORT.md](docs/v1.4_IMPLEMENTATION_REPORT.md)** - v1.4実装完了レポート
+- **[v1.5_IMPLEMENTATION_REPORT.md](docs/v1.5_IMPLEMENTATION_REPORT.md)** - v1.5実装完了レポート
 
-**最新バージョン**: v1.4.0
-- ログディレクトリ構造の改善（画像同梱）
-- Markdown内での画像表示機能
+**最新バージョン**: v1.5.0
+- デバッグUI機能の追加（キー操作の画面上表示）
+- スクリーンショットタイミングへの影響ゼロ
+- 開発・デバッグ効率の向上
 
 ---
 

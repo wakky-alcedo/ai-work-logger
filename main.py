@@ -47,11 +47,18 @@ class WorkLogger:
             self.session_dir = create_session_directory()
             
             logger.info("="*60)
-            logger.info("AI Work Logger v1.4.0")
+            logger.info("AI Work Logger v1.5.0")
             logger.info("="*60)
             logger.info(f"Session directory: {self.session_dir}")
             logger.info(f"Capture mode: {config.CAPTURE_MODE}")
             logger.info(f"Excluded apps: {', '.join(config.EXCLUDED_APPS)}")
+            
+            # デバッグUIの状態を表示（v1.5+）
+            if config.ENABLE_DEBUG_OVERLAY:
+                logger.info(f"Debug UI: Enabled (position: {config.DEBUG_OVERLAY_POSITION})")
+            else:
+                logger.info("Debug UI: Disabled")
+            
             logger.info("="*60)
             
             return True

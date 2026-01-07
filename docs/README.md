@@ -18,7 +18,7 @@ AI Work Logger の詳細なドキュメントが含まれています。
 - 設定パラメータ
 - エラーハンドリング
 
-**最新バージョン**: v1.4.0
+**最新バージョン**: v1.5.0
 
 ---
 
@@ -98,6 +98,24 @@ AI Work Logger の詳細なドキュメントが含まれています。
 
 ---
 
+#### [v1.5_IMPLEMENTATION_REPORT.md](v1.5_IMPLEMENTATION_REPORT.md)
+**リリース日**: 2026-01-07
+
+**内容**:
+- v1.5 新機能: デバッグUI（画面上キー操作表示）
+- 実装内容の詳細（DebugOverlayクラス）
+- 非同期表示アーキテクチャ
+- パフォーマンス指標（スクショ遅延0ms達成）
+- テスト結果（16/16合格）
+
+**主な機能**:
+- 画面上にキー操作をリアルタイム表示
+- スクリーンショットへの影響ゼロ
+- 軽量実装（tkinter使用）
+- 開発・デバッグ効率の向上
+
+---
+
 ## 📖 ドキュメントの読み方
 
 ### 初めて使う場合
@@ -110,7 +128,7 @@ AI Work Logger の詳細なドキュメントが含まれています。
 
 1. **[SPECIFICATION.md](SPECIFICATION.md)** - システムの全体像
 2. **[IMPLEMENTATION.md](IMPLEMENTATION.md)** - 実装状況の確認
-3. 最新の実装レポート（v1.4_IMPLEMENTATION_REPORT.md など）
+3. 最新の実装レポート（v1.5_IMPLEMENTATION_REPORT.md など）
 
 ### 機能を拡張する場合
 
@@ -140,6 +158,7 @@ v{major}.{minor}_IMPLEMENTATION_REPORT.md
 - `v1.2_IMPLEMENTATION_REPORT.md` - スマートキーボードフィルタリング
 - `v1.3_IMPLEMENTATION_REPORT.md` - クリック位置の可視化
 - `v1.4_IMPLEMENTATION_REPORT.md` - ログディレクトリ構造と画像管理
+- `v1.5_IMPLEMENTATION_REPORT.md` - デバッグUI機能
 
 ---
 

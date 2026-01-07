@@ -60,6 +60,11 @@ EXCLUDED_APPS = [
 # ホットキー設定
 SUSPEND_HOTKEY = "<ctrl>+<shift>+s"
 
+# デバッグUI設定（v1.5+）
+ENABLE_DEBUG_OVERLAY = True  # デバッグUI表示の有効化（本番環境では無効）
+DEBUG_OVERLAY_POSITION = "top-right"  # 表示位置: "top-right", "top-left", "bottom-right", "bottom-left"
+DEBUG_OVERLAY_DISPLAY_TIME = 1.5  # 表示時間（秒）
+
 # API設定
 # 利用可能なモデル（check_models.py で確認可能）:
 GEMINI_MODEL = "models/gemini-2.5-flash"
