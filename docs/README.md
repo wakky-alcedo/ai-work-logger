@@ -18,7 +18,7 @@ AI Work Logger の詳細なドキュメントが含まれています。
 - 設定パラメータ
 - エラーハンドリング
 
-**最新バージョン**: v1.3.0
+**最新バージョン**: v1.4.0
 
 ---
 
@@ -81,6 +81,23 @@ AI Work Logger の詳細なドキュメントが含まれています。
 
 ---
 
+#### [v1.4_IMPLEMENTATION_REPORT.md](v1.4_IMPLEMENTATION_REPORT.md)
+**リリース日**: 2026-01-07
+
+**内容**:
+- v1.4 新機能: ログディレクトリ構造と画像管理
+- 実装内容の詳細（3つの新機能）
+- 自己完結型ログパッケージの実現
+- Markdown画像参照の自動変換
+
+**主な機能**:
+- ログごとに専用ディレクトリを作成（`logs/YYYYMMDD_HHMMSS/`）
+- 使用画像を画像サブディレクトリにコピー
+- アノテーション画像の優先使用
+- Markdown内での画像表示（`![説明](images/img_XXXX.jpg)`）
+
+---
+
 ## 📖 ドキュメントの読み方
 
 ### 初めて使う場合
@@ -93,7 +110,7 @@ AI Work Logger の詳細なドキュメントが含まれています。
 
 1. **[SPECIFICATION.md](SPECIFICATION.md)** - システムの全体像
 2. **[IMPLEMENTATION.md](IMPLEMENTATION.md)** - 実装状況の確認
-3. 最新の実装レポート（v1.3_IMPLEMENTATION_REPORT.md など）
+3. 最新の実装レポート（v1.4_IMPLEMENTATION_REPORT.md など）
 
 ### 機能を拡張する場合
 
@@ -107,7 +124,7 @@ AI Work Logger の詳細なドキュメントが含まれています。
 
 ### バージョン管理
 
-- SPECIFICATION.md: 機能追加時にバージョンアップ（例: v1.2.0 → v1.3.0）
+- SPECIFICATION.md: 機能追加時にバージョンアップ（例: v1.3.0 → v1.4.0）
 - IMPLEMENTATION.md: 実装完了時に更新
 - 実装レポート: バージョンごとに新規作成（`vX.X_IMPLEMENTATION_REPORT.md`）
 
@@ -122,6 +139,7 @@ v{major}.{minor}_IMPLEMENTATION_REPORT.md
 - `v1.1_IMPLEMENTATION_REPORT.md` - イベント詳細追跡機能
 - `v1.2_IMPLEMENTATION_REPORT.md` - スマートキーボードフィルタリング
 - `v1.3_IMPLEMENTATION_REPORT.md` - クリック位置の可視化
+- `v1.4_IMPLEMENTATION_REPORT.md` - ログディレクトリ構造と画像管理
 
 ---
 

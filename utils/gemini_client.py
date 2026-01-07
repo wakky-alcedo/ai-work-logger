@@ -3,6 +3,8 @@ Gemini API クライアントモジュール
 画像群を送信してMarkdownログを生成する
 """
 import os
+import re
+import shutil
 import time
 import json
 from pathlib import Path
@@ -41,11 +43,11 @@ class GeminiClient:
         output_path: Path
     ) -> Tuple[bool, Optional[str]]:
         """
-        画像群からMarkdownログを生成する
+        画像群からMarkdownログを生成する（v1.4拡張）
         
         Args:
             image_paths: 画像ファイルのパスリスト
-            output_path: 出力先のパス
+            output_path: 出力先のパス（v1.4では使用せず、セッションディレクトリから生成）
             
         Returns:
             (成功フラグ, エラーメッセージ)
@@ -71,6 +73,7 @@ class GeminiClient:
                     metadata_path = img_path.with_suffix('.json')
                     event_info = None
                     annotated_image_data = None
+                    annotated_image_path = None
                     
                     if metadata_path.exists():
                         try:
@@ -83,6 +86,7 @@ class GeminiClient:
                                 if annotated_path.exists():
                                     with open(annotated_path, 'rb') as f:
                                         annotated_image_data = f.read()
+                                    annotated_image_path = annotated_path
                                     logger.debug(f"Loaded annotated image: {annotated_path.name}")
                                     
                         except Exception as e:
@@ -94,7 +98,9 @@ class GeminiClient:
                         'filename': img_path.name,
                         'index': idx,
                         'event_info': event_info,
-                        'annotated_data': annotated_image_data
+                        'annotated_data': annotated_image_data,
+                        'original_path': img_path,
+                        'annotated_path': annotated_image_path
                     })
                     
                     logger.debug(f"Loaded image {idx}/{len(image_paths)}: {img_path.name}")
@@ -115,12 +121,29 @@ class GeminiClient:
             if response_text is None:
                 return False, "API request failed after retries"
             
-            # Markdownファイルとして保存
-            output_path.parent.mkdir(parents=True, exist_ok=True)
-            with open(output_path, 'w', encoding='utf-8') as f:
-                f.write(response_text)
+            # v1.4: ログディレクトリ構造を作成
+            # output_pathから親ディレクトリ（logs/）を取得し、タイムスタンプディレクトリを作成
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            log_dir = output_path.parent / timestamp
+            images_dir = log_dir / "images"
             
-            logger.info(f"✅ Log generated: {output_path}")
+            # ディレクトリを作成
+            log_dir.mkdir(parents=True, exist_ok=True)
+            images_dir.mkdir(parents=True, exist_ok=True)
+            logger.info(f"Created log directory: {log_dir}")
+            
+            # v1.4: 画像をコピー（annotated画像を優先）
+            copied_images = self._copy_images_to_log_dir(images_data, images_dir)
+            
+            # v1.4: Markdown内の画像参照を相対パスに変換
+            markdown_content = self._convert_image_references(response_text, copied_images)
+            
+            # Markdownファイルとして保存
+            final_output_path = log_dir / "work_log.md"
+            with open(final_output_path, 'w', encoding='utf-8') as f:
+                f.write(markdown_content)
+            
+            logger.info(f"✅ Log generated: {final_output_path}")
             return True, None
             
         except Exception as e:
@@ -201,15 +224,24 @@ class GeminiClient:
 
 2. **最短手順 (Happy Path)**
    - 成功に至る手順のみをタイムスタンプ付きで記述
-   - 各ステップには必ず対応する画像の参照（例: [Image_01]）を含める
+   - 各ステップには必ず対応する画像の参照を含めること
+   - 画像参照は `![操作の説明](images/img_0001.jpg)` のようなMarkdown形式で記述すること
+   - 画像番号は1から始まる連番（img_0001.jpg, img_0002.jpg, ...）
    - ショートカットキー操作（例: Ctrl+S で保存）や特殊キー操作（例: Enter で確定）も明記すること
 
 3. **トラブルシューティング**
    - 直面したエラー内容とその解決策
    - エラー発生時刻と解決時刻を明記
+   - 該当する画像がある場合は必ず参照すること
 
 4. **参照資料**
    - 画面上に表示されていたドキュメントやWebサイトのURL等
+
+## 画像参照の重要な注意事項
+- 画像は必ず `![説明文](images/img_XXXX.jpg)` 形式で参照してください
+- 画像番号は4桁のゼロパディング（0001, 0002, ...）で指定してください
+- 各操作ステップには必ず対応する画像を含めてください
+- 画像の説明文は具体的な操作内容を記述してください
 
 ## 制約事項
 - 各ステップには必ず対応する画像の参照と時刻を含めること
@@ -327,6 +359,96 @@ class GeminiClient:
             return dt.strftime("%H:%M:%S")
         except:
             return "00:00:00"
+    
+    def _copy_images_to_log_dir(
+        self,
+        images_data: List[dict],
+        images_dir: Path
+    ) -> dict:
+        """
+        画像をログディレクトリにコピーする（v1.4+）
+        annotated画像がある場合はそちらを優先してコピー
+        
+        Args:
+            images_data: 画像データのリスト
+            images_dir: コピー先のディレクトリ
+            
+        Returns:
+            コピーされた画像のマッピング {元のファイル名: コピー後のファイル名}
+        """
+        copied_images = {}
+        
+        for img_data in images_data:
+            original_path = img_data['original_path']
+            annotated_path = img_data.get('annotated_path')
+            
+            # コピー元を決定（annotated画像があればそちらを優先）
+            if annotated_path and annotated_path.exists():
+                source_path = annotated_path
+                logger.debug(f"Using annotated image: {annotated_path.name}")
+            else:
+                source_path = original_path
+                logger.debug(f"Using original image: {original_path.name}")
+            
+            # コピー先のファイル名を生成（img_XXXX.jpg形式）
+            dest_filename = original_path.name  # img_0001.jpg
+            dest_path = images_dir / dest_filename
+            
+            # 画像をコピー
+            try:
+                shutil.copy2(source_path, dest_path)
+                copied_images[original_path.name] = dest_filename
+                logger.debug(f"Copied image: {dest_filename}")
+            except Exception as e:
+                logger.error(f"Failed to copy image {source_path.name}: {e}")
+        
+        logger.info(f"Copied {len(copied_images)} images to {images_dir}")
+        return copied_images
+    
+    def _convert_image_references(
+        self,
+        markdown_content: str,
+        copied_images: dict
+    ) -> str:
+        """
+        Markdown内の画像参照を相対パスに変換する（v1.4+）
+        
+        Args:
+            markdown_content: 元のMarkdownコンテンツ
+            copied_images: コピーされた画像のマッピング
+            
+        Returns:
+            画像参照を変換したMarkdownコンテンツ
+        """
+        # [Image_01], [Image_02] のような参照を画像リンクに変換
+        # AIが生成する可能性のある様々なパターンに対応
+        
+        # パターン1: [Image_XX] または [Image XX] を ![Image XX](images/img_XXXX.jpg) に変換
+        def replace_image_ref(match):
+            image_num = int(match.group(1))
+            # img_0001.jpg 形式のファイル名を生成
+            filename = f"img_{image_num:04d}.jpg"
+            if filename in copied_images:
+                return f"![Image {image_num:02d}](images/{filename})"
+            return match.group(0)  # 変換できない場合はそのまま
+        
+        # [Image_01] や [Image 01] などのパターンをマッチ
+        markdown_content = re.sub(
+            r'\[Image[_ ](\d+)\]',
+            replace_image_ref,
+            markdown_content
+        )
+        
+        # パターン2: すでに画像リンク形式だが、パスを修正する必要がある場合
+        # ![...](img_XXXX.jpg) を ![...](images/img_XXXX.jpg) に変換
+        markdown_content = re.sub(
+            r'!\[([^\]]*)\]\((img_\d{4}\.jpg)\)',
+            r'![\1](images/\2)',
+            markdown_content
+        )
+        
+        logger.debug("Converted image references to relative paths")
+        return markdown_content
 
 
 def create_client(api_key: Optional[str] = None) -> GeminiClient:

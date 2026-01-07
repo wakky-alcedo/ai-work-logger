@@ -47,7 +47,7 @@ class WorkLogger:
             self.session_dir = create_session_directory()
             
             logger.info("="*60)
-            logger.info("AI Work Logger v1.3.0")
+            logger.info("AI Work Logger v1.4.0")
             logger.info("="*60)
             logger.info(f"Session directory: {self.session_dir}")
             logger.info(f"Capture mode: {config.CAPTURE_MODE}")
