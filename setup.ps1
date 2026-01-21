@@ -68,29 +68,21 @@ Write-Host "(This may take a few minutes)" -ForegroundColor Gray
 
 $uvCmd = Get-Command uv -ErrorAction SilentlyContinue
 
-# Install using uv (faster) or pip (fallback)
-if (Test-Path "myenv\Scripts\Activate.ps1") {
-    & ".\myenv\Scripts\Activate.ps1"
-    if ($uvCmd) {
-        Write-Host "Using uv for fast installation..." -ForegroundColor Gray
-        uv pip install -r requirements.txt
-    } else {
-        python -m pip install --upgrade pip --quiet
-        pip install -r requirements.txt
-    }
-} elseif (Test-Path "myenv\bin\Activate.ps1") {
-    & ".\myenv\bin\Activate.ps1"
-    if ($uvCmd) {
-        Write-Host "Using uv for fast installation..." -ForegroundColor Gray
-        uv pip install -r requirements.txt
-    } else {
-        & "myenv\bin\python.exe" -m pip install --upgrade pip --quiet
-        & "myenv\bin\pip.exe" install -r requirements.txt
-    }
-} else {
-    Write-Host "ERROR: Activation script not found." -ForegroundColor Red
+# Activate virtual environment and install
+if (-not (Test-Path "myenv\Scripts\Activate.ps1")) {
+    Write-Host "ERROR: Virtual environment not found." -ForegroundColor Red
     Read-Host "Press Enter to exit"
     exit 1
+}
+
+& ".\myenv\Scripts\Activate.ps1"
+
+if ($uvCmd) {
+    Write-Host "Using uv for fast installation..." -ForegroundColor Gray
+    uv pip install -r requirements.txt
+} else {
+    python -m pip install --upgrade pip --quiet
+    pip install -r requirements.txt
 }
 
 if ($LASTEXITCODE -ne 0) {

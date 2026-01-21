@@ -40,26 +40,21 @@ if ($envContent -match "your_api_key_here") {
 
 Write-Host "Activating virtual environment..." -ForegroundColor Yellow
 
-if (Test-Path "myenv\Scripts\Activate.ps1") {
-    & ".\myenv\Scripts\Activate.ps1"
-    Write-Host "Starting application..." -ForegroundColor Yellow
-    Write-Host ""
-    Write-Host "================================================" -ForegroundColor Cyan
-    Write-Host ""
-    python main.py
-} elseif (Test-Path "myenv\bin\Activate.ps1") {
-    & ".\myenv\bin\Activate.ps1"
-    Write-Host "Starting application..." -ForegroundColor Yellow
-    Write-Host ""
-    Write-Host "================================================" -ForegroundColor Cyan
-    Write-Host ""
-    & "myenv\bin\python.exe" main.py
-} else {
-    Write-Host "ERROR: Activation script not found." -ForegroundColor Red
-    Write-Host "Virtual environment may not be set up correctly." -ForegroundColor Yellow
+if (-not (Test-Path "myenv\Scripts\Activate.ps1")) {
+    Write-Host "ERROR: Virtual environment not found." -ForegroundColor Red
+    Write-Host "Please run setup.ps1 first." -ForegroundColor Yellow
     Read-Host "Press Enter to exit"
     exit 1
 }
+
+& ".\myenv\Scripts\Activate.ps1"
+
+Write-Host "Starting application..." -ForegroundColor Yellow
+Write-Host ""
+Write-Host "================================================" -ForegroundColor Cyan
+Write-Host ""
+
+python main.py
 
 Write-Host ""
 Write-Host "================================================" -ForegroundColor Cyan
