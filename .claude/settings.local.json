@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(myenv/Scripts/pip show:*)",
+      "Bash(./myenv/Scripts/pip.exe show:*)",
+      "Bash(myenv/Scripts/python.exe -m pip:*)",
+      "Bash(myenv/Scripts/python.exe -m ensurepip:*)",
+      "Bash(myenv/Scripts/python.exe -m PyInstaller:*)"
+    ]
+  }
+}

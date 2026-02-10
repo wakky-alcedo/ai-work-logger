@@ -3,10 +3,15 @@
 アプリケーションの全設定パラメータを一元管理する
 """
 import os
+import sys
 from pathlib import Path
 
 # ベースディレクトリ
-BASE_DIR = Path(__file__).parent.absolute()
+# PyInstallerでexe化された場合はexeファイルのディレクトリを使用する
+if getattr(sys, 'frozen', False):
+    BASE_DIR = Path(sys.executable).parent.absolute()
+else:
+    BASE_DIR = Path(__file__).parent.absolute()
 
 # ディレクトリ設定
 TEMP_DIR = BASE_DIR / "temp"
