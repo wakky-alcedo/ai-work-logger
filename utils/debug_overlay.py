@@ -191,6 +191,21 @@ class DebugOverlay:
                 if self.current_window == root:
                     self.current_window = None
     
+    def hide(self) -> None:
+        """表示中のオーバーレイを即座に閉じる.
+
+        スクリーンショット撮影直前に呼ぶことで，
+        オーバーレイが映り込むのを防ぐ．
+        """
+        with self.lock:
+            if self.current_window is not None:
+                try:
+                    self.current_window.quit()
+                    self.current_window.destroy()
+                except Exception:
+                    pass
+                self.current_window = None
+
     def _close_window(self, window: tk.Tk):
         """
         指定時間後にウィンドウを自動で閉じる（内部メソッド）
