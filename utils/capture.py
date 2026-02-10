@@ -25,14 +25,9 @@ def get_active_window_info() -> Optional[dict]:
     """
     try:
         if sys.platform == "win32":
-            try:
-                import win32gui
-                import win32process
-                import psutil
-            except ImportError:
-                # pywin32 がインストールされていない場合（MSYS2など）
-                logger.warning("pywin32 not available - window info will be limited")
-                return None
+            import win32gui
+            import win32process
+            import psutil
             
             hwnd = win32gui.GetForegroundWindow()
             if not hwnd:
