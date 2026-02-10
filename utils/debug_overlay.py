@@ -2,11 +2,34 @@
 デバッグUI表示モジュール (v1.5)
 キー操作を画面上にオーバーレイ表示してデバッグを支援する
 """
+import ctypes
+import sys
 import threading
 import tkinter as tk
 from tkinter import font as tkfont
 from typing import Optional
 from datetime import datetime
+
+# Windows 10 2004+ でウィンドウをスクリーンショットから除外するフラグ
+_WDA_EXCLUDEFROMCAPTURE = 0x00000011
+
+
+def _exclude_window_from_capture(hwnd: int) -> None:
+    """ウィンドウをスクリーンショットの対象から除外する（Win32 API）.
+
+    SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE) を呼び出す．
+    Windows 10 バージョン 2004 以降でのみ有効．
+    非対応環境では何もしない（無視する）．
+
+    Args:
+        hwnd: 対象ウィンドウの HWND
+    """
+    if sys.platform != "win32":
+        return
+    try:
+        ctypes.windll.user32.SetWindowDisplayAffinity(hwnd, _WDA_EXCLUDEFROMCAPTURE)
+    except Exception:
+        pass
 
 from utils.logger import setup_logger
 
@@ -150,8 +173,9 @@ class DebugOverlay:
                 )
                 time_label.pack(fill=tk.X)
                 
-                # ウィンドウサイズの更新
+                # ウィンドウサイズの更新（HWND 確定後に除外フラグを適用）
                 root.update_idletasks()
+                _exclude_window_from_capture(root.winfo_id())
                 window_width = frame.winfo_reqwidth()
                 window_height = frame.winfo_reqheight()
                 

@@ -410,10 +410,6 @@ class EventMonitor:
             event_info["modifiers"] = modifiers or []
             logger.debug(f"Mouse event: button={button} at ({x}, {y}) with modifiers: {modifiers}")
         
-        # 前回のオーバーレイが残っていればスクショ前に閉じる（映り込み防止）
-        self.debug_overlay.hide()
-        time.sleep(0.05)  # ウィンドウが破棄されるのを待つ
-
         # スクリーンショットを撮影
         success, error = capture_screenshot(output_path, event_info=event_info)
         
