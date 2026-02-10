@@ -48,3 +48,4 @@ logs/
 
 # Release packages (ビルド成果物)
 release/
+.claude
