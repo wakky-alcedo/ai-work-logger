@@ -45,3 +45,6 @@ Thumbs.db
 
 # Outputs
 logs/
+
+# Release packages (ビルド成果物)
+release/
